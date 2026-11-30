@@ -38,6 +38,39 @@ const HISTORY = {
       { label: 'Wikipedia: AdBlock', url: 'https://en.wikipedia.org/wiki/AdBlock' },
     ],
   },
+  mlomiejdfkolichcflejclcbmpeaniij: {
+    name: 'Ghostery',
+    checked: '2026-11-30',
+    items: [
+      { when: 'February 2017', text: 'Evidon sold Ghostery to Cliqz GmbH, a German company owned by Hubert Burda Media and with Mozilla as a minority investor.' },
+    ],
+    sources: [
+      { label: 'MediaPost, 2017', url: 'https://www.mediapost.com/publications/article/295261/evidon-sells-ghostery-to-mozilla-backed-german-bro.html' },
+      { label: 'Wikipedia: Ghostery', url: 'https://en.wikipedia.org/wiki/Ghostery' },
+    ],
+  },
+  neebplgakaahbhdphmkckjjcegoiijjo: {
+    name: 'Keepa',
+    checked: '2026-11-30',
+    items: [
+      { when: 'August 2021', text: 'Security researcher Wladimir Palant reported that the Keepa extension sends details of the Amazon pages a user views to its server, tied to a persistent user ID, and that the server can tell it to load Amazon pages in the background. He judged its privacy policy misleading. The post records no reply from Keepa.' },
+    ],
+    sources: [
+      { label: 'Wladimir Palant, August 2021', url: 'https://palant.info/2021/08/02/data-exfiltration-in-keepa-price-tracker/' },
+      { label: 'Wladimir Palant, October 2021', url: 'https://palant.info/2021/10/05/abusing-keepa-price-tracker-to-track-users-on-amazon-pages/' },
+    ],
+  },
+  dhdgffkkebhmkfjojejmpbldmpobfkfo: {
+    name: 'Tampermonkey',
+    checked: '2026-11-30',
+    items: [
+      { when: 'January 2019', text: 'Opera blocked the Chrome Web Store version of Tampermonkey as "malicious". Its maintainers said the extension itself was not malicious and that malware had been installing it and changing its stored scripts.' },
+    ],
+    sources: [
+      { label: 'Tampermonkey issue #635', url: 'https://github.com/Tampermonkey/tampermonkey/issues/635' },
+    ],
+  },
 };
 
+export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
 export const historyFor = (id) => HISTORY[id] ?? null;

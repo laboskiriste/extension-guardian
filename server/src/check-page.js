@@ -5,7 +5,7 @@
 import { INCIDENTS, findIncident, incidentFor, incidentPath, reportedName } from './incidents.js';
 import { REPORT } from './report-data.js';
 import { replacementFor } from './replacements.js';
-import { historyFor } from './history.js';
+import { historyEntries, historyFor } from './history.js';
 import { recommend } from '../../extension/src/lib/risk.js';
 
 const STORE_LINK = 'https://chromewebstore.google.com/detail/extension-guardian/mpceklcidiadoneogfmpkjpadihmlcjd';
@@ -938,7 +938,8 @@ export function renderSitemap() {
   // have a page of their own ("removed after a malware report"). People who
   // still have one installed search for its name, so these pages go in.
   const reported = INCIDENTS.flatMap((i) => i.extensions.filter((e) => e.store === 'chrome').map((e) => extensionPath(e.id, e.name)));
-  const extensions = [...REPORT.stale.map((e) => extensionPath(e.id, e.name)), ...reported];
+  // Pages with a sourced public record (history.js) have something of their own too.
+  const extensions = [...REPORT.stale.map((e) => extensionPath(e.id, e.name)), ...reported, ...historyEntries().map((e) => extensionPath(e.id, e.name))];
   const urls = [...new Set(['/', '/popular', REPORT_PATH, HOW_PATH, SELL_PATH, PERMISSIONS_PATH, INCIDENTS_PATH, ...INCIDENTS.map(incidentPath), '/privacy', ...extensions])];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
