@@ -391,3 +391,8 @@ test('removal is reported only after the extension was seen in the store', () =>
   assert.deepEqual(diffStoreInfo('T', undefined, { status: 'not_found' }), []);
   assert.deepEqual(diffStoreInfo('T', { status: 'not_found' }, { status: 'not_found' }), []);
 });
+
+test('reads the user count when the number and the word are in separate spans', () => {
+  const html = fixture('dark-reader').replace(/>[\d,.]+\+? users?</, '><span class="MH16jb">8</span><span class="OPaHCf">users</span><');
+  assert.equal(parseStorePage(html).users, '8');
+});
