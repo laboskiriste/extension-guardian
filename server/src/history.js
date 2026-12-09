@@ -70,6 +70,50 @@ const HISTORY = {
       { label: 'Tampermonkey issue #635', url: 'https://github.com/Tampermonkey/tampermonkey/issues/635' },
     ],
   },
+  klbibkeccnjlkjkiokjodocebajanakg: {
+    name: 'The Great Suspender',
+    checked: '2026-12-09',
+    items: [
+      { when: 'June 2020', text: 'Its creator, Dean Oemcke, sold The Great Suspender to a buyer who was not identified. Later versions 7.1.8 and 7.1.9 went out through the Chrome Web Store but were not published in the project\'s GitHub repository. Version 7.1.8 added a remote analytics script, and Microsoft Edge blocked it.' },
+      { when: 'February 2021', text: 'Google removed The Great Suspender from the Chrome Web Store for containing malware and disabled it in browsers where it was installed.' },
+    ],
+    sources: [
+      { label: 'The Register, January 2021', url: 'https://www.theregister.com/2021/01/07/great_suspender_malware/' },
+      { label: '9to5Google, February 2021', url: 'https://9to5google.com/2021/02/04/the-great-suspender-extension-has-been-removed-from-chrome-web-store-for-containing-malware/' },
+    ],
+  },
+  ggolfgbegefeeoocgjbmkembbncoadlb: {
+    name: 'Nano Defender',
+    checked: '2026-12-09',
+    items: [
+      { when: 'October 2020', text: 'The developer of Nano Adblocker and Nano Defender said he lacked the time to maintain them and that new developers were taking them over. Days later, uBlock Origin\'s author Raymond Hill reported that the new Chrome Web Store build of Nano Defender (15.0.0.206) contained code missing from the GitHub repository. He reported that it sends request details to a remote server, and he recommended uninstalling it.' },
+    ],
+    sources: [
+      { label: 'NanoCore issue #362', url: 'https://github.com/NanoAdblocker/NanoCore/issues/362' },
+    ],
+  },
+  bfbameneiokkgbdmiekhjnmfkcnldhhm: {
+    name: 'Web Developer',
+    checked: '2026-12-09',
+    items: [
+      { when: 'August 2017', text: 'The Google account of the extension\'s author, Chris Pederick, was phished. Proofpoint reported that the attackers used it to publish a malicious version 0.4.9 of Web Developer, which had over a million users. The injected code substituted adverts on pages and in some cases served scams or harvested credentials.' },
+    ],
+    sources: [
+      { label: 'Proofpoint, 2017', url: 'https://www.proofpoint.com/us/threat-insight/post/threat-actor-goes-chrome-extension-hijacking-spree' },
+      { label: 'Security Affairs, August 2017', url: 'https://securityaffairs.com/62090/hacking/chrome-extensions-risks.html' },
+    ],
+  },
+  eenjdnjldapjajjofmldgmkjaienebbj: {
+    name: 'Copyfish',
+    checked: '2026-12-09',
+    items: [
+      { when: 'July 2017', text: 'A developer at a9t9, the maker of Copyfish, entered a password on a fake Google sign-in page reached from a phishing email. Attackers then published version 2.8.5 of the Chrome extension, which inserted unwanted ads into websites. The Firefox version appeared unaffected. At first the attackers still controlled the extension in their own developer account.' },
+    ],
+    sources: [
+      { label: 'Security Affairs, July 2017', url: 'https://securityaffairs.com/61568/malware/copyfish-extension-trojan-adware.html' },
+      { label: 'Proofpoint, 2017', url: 'https://www.proofpoint.com/us/threat-insight/post/threat-actor-goes-chrome-extension-hijacking-spree' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
