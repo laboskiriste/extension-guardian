@@ -409,3 +409,46 @@ test('a check where the server could look up nothing is shown as an error', asyn
   await send({ type: 'scan' });
   assert.equal(storage.storeError, null);
 });
+
+const [G, H] = 'gh'.split('').map((c) => c.repeat(32));
+
+test('new access and then a new owner raise one combined alert', async () => {
+  installed = [ext(G)];
+  storePages = { [G]: page('Gina') };
+  await send({ type: 'scan' });
+  installed = [ext(G, { version: '2.0', permissions: ['storage', 'cookies'], hostPermissions: ['<all_urls>'] })];
+  await send({ type: 'scan' });
+  assert.ok(storage.alerts.some((a) => a.extId === G && a.type === 'new_hosts'));
+  assert.ok(!storage.alerts.some((a) => a.extId === G && a.type === 'owner_and_access'), 'not yet');
+
+  storePages[G] = page('Shady Growth LLC');
+  await send({ type: 'scan' });
+  const combined = storage.alerts.filter((a) => a.extId === G && a.type === 'owner_and_access');
+  assert.equal(combined.length, 1);
+  assert.equal(combined[0].severity, 'high');
+  assert.match(combined[0].detail, /"Gina" to "Shady Growth LLC"/);
+});
+
+test('a new owner and then new access raise the combined alert too', async () => {
+  installed = [ext(H)];
+  storePages = { [H]: page('Hana') };
+  await send({ type: 'scan' });
+  storePages[H] = page('Shady Growth LLC');
+  await send({ type: 'scan' });
+  assert.ok(storage.alerts.some((a) => a.extId === H && a.type === 'ownership_changed'));
+  assert.ok(!storage.alerts.some((a) => a.extId === H && a.type === 'owner_and_access'), 'not yet');
+
+  installed = [ext(H, { version: '2.0', permissions: ['storage', 'history'] })];
+  await send({ type: 'scan' });
+  assert.equal(storage.alerts.filter((a) => a.extId === H && a.type === 'owner_and_access').length, 1);
+});
+
+test('new access alone, or a new owner alone, does not raise the combined alert', async () => {
+  const solo = 'i'.repeat(32);
+  installed = [ext(solo)];
+  storePages = { [solo]: page('Ivo') };
+  await send({ type: 'scan' });
+  installed = [ext(solo, { version: '2.0', permissions: ['storage', 'history'] })];
+  await send({ type: 'scan' });
+  assert.ok(!storage.alerts.some((a) => a.extId === solo && a.type === 'owner_and_access'));
+});

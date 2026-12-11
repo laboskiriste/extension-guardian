@@ -2,6 +2,11 @@
 
 Versions of the Extension Guardian browser extension. The server and web checker in `../server` are deployed separately and are not listed here.
 
+## 0.2.1 (2026-12-12)
+
+- **New owner and more access together:** when an extension changes owner and, within 30 days, an update adds permissions or website access (in either order), Guardian raises one serious alert for the pair. Each change was already reported on its own and counted in the rating; this is the pattern behind sold extensions that turn bad, so it now gets its own notification.
+- **Fix:** user counts the store shows in short form ("7M", "10K") are read correctly.
+
 ## 0.2.0 (2026-11-18)
 
 - **No label means safe:** the ratings are now "Attention required", "Review recommended" and "No warning signs". The green "Low risk" is gone. Guardian reads declared permissions and public store information, not code, so "no warning signs" is never a guarantee.

@@ -1,5 +1,5 @@
 import { assessRisk, isFromStore } from './lib/risk.js';
-import { snapshotOf, diffSnapshots, diffStoreInfo } from './lib/changes.js';
+import { snapshotOf, diffSnapshots, diffStoreInfo, combinedChange, COMBINED_WINDOW_MS } from './lib/changes.js';
 import { fetchStoreInfoBatch } from './lib/store.js';
 import { IS_FIREFOX } from './lib/platform.js';
 import { planSiteRules } from './lib/sites.js';
@@ -100,7 +100,14 @@ async function scanInstalled({ baseline = false } = {}) {
     const cur = snapshotOf(ext);
     const prev = snapshots[ext.id];
     if (!baseline && prev) {
-      fresh.push(...diffSnapshots(prev, cur).map((c) => makeAlert(ext, c)));
+      const changes = diffSnapshots(prev, cur);
+      fresh.push(...changes.map((c) => makeAlert(ext, c)));
+      // The store check may already have seen a new owner.
+      const owner = storeInfo[ext.id]?.ownershipChanged;
+      if (owner && Date.now() - owner.at < COMBINED_WINDOW_MS
+        && changes.some((c) => c.type === 'new_permissions' || c.type === 'new_hosts')) {
+        fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to)));
+      }
     } else if (!baseline) {
       // The store hasn't been checked yet here, so this only sees install
       // signals (sideloading, update source) and the permissions.
@@ -156,7 +163,7 @@ async function checkStore(onlyIds = null) {
   const missing = results.filter(([, info]) => info.status === 'not_found').length;
   const parserSuspect = results.length >= 3 && missing > results.length / 2;
 
-  const { storeInfo } = await load();
+  const { storeInfo, alerts: kept } = await load();
   const fresh = [];
   for (let [ext, info] of results) {
     const prev = storeInfo[ext.id];
@@ -173,6 +180,11 @@ async function checkStore(onlyIds = null) {
       : prev?.ownershipChanged ?? null;
     storeInfo[ext.id] = info;
     fresh.push(...changes.map((c) => makeAlert(ext, c)));
+    // The local scan may already have seen the update that added access.
+    if (owner && kept.some((a) => a.extId === ext.id
+      && (a.type === 'new_permissions' || a.type === 'new_hosts') && Date.now() - a.at < COMBINED_WINDOW_MS)) {
+      fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to)));
+    }
   }
   await chrome.storage.local.set({ storeInfo, lastStoreCheckAt: Date.now(), storeError: null });
   await addAlerts(fresh);

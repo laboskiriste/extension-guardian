@@ -75,6 +75,22 @@ export function diffSnapshots(prev, cur) {
   return changes;
 }
 
+// An owner change and an update that adds access, close together, is the
+// pattern behind sold-then-abused extensions. Each is reported on its own;
+// this adds one serious alert for the two together. The two are noticed by
+// different checks (the store check and the local scan), so either can come
+// second.
+export const COMBINED_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function combinedChange(name, from, to) {
+  return {
+    type: 'owner_and_access',
+    severity: 'high',
+    title: `${name}: new owner and more access`,
+    detail: `The developer changed from "${from}" to "${to}" and a recent update added access. This is the pattern behind sold extensions that turn into adware or spyware. Consider removing it until you know who runs it now.`,
+  };
+}
+
 // Differences between two store checks of the same extension.
 export function diffStoreInfo(name, prev, cur) {
   if (!prev) return [];
