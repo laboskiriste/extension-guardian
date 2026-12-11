@@ -116,8 +116,9 @@ export function parseStorePage(html) {
     version: detailValue(html, 'Version'),
     updated: detailValue(html, 'Updated'),
     // "1,000,000+ users", and "1 user" for the smallest listings. Since December
-    // 2026 the number and the word are in two spans.
-    users: (/>([\d,.]+\+?) users?</.exec(html) ?? />([\d,.]+\+?)<\/span><span[^>]*>users?</.exec(html))?.[1] ?? null,
+    // 2026 the number and the word are in two spans, and large counts can be
+    // short ("7M", "10K").
+    users: (/>([\d,.]+[KMB]?\+?) users?</.exec(html) ?? />([\d,.]+[KMB]?\+?)<\/span><span[^>]*>users?</.exec(html))?.[1] ?? null,
     // The listing's icon, used by the web checker. Only Google's image host is accepted.
     icon: /<meta property="og:image" content="(https:\/\/lh3\.googleusercontent\.com\/[^"]+)"/.exec(html)?.[1] ?? null,
   };

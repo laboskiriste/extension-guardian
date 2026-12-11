@@ -211,6 +211,10 @@ test('parseUsers handles store formats', () => {
   assert.equal(parseUsers('22,000,000'), 22000000);
   assert.equal(parseUsers('1,000,000+'), 1000000);
   assert.equal(parseUsers(null), null);
+  assert.equal(parseUsers('7M'), 7000000);
+  assert.equal(parseUsers('10K'), 10000);
+  assert.equal(parseUsers('1.5M+'), 1500000);
+  assert.equal(parseUsers('8'), 8);
 });
 
 test('update that adds all-sites access is a high alert', () => {
@@ -395,4 +399,11 @@ test('removal is reported only after the extension was seen in the store', () =>
 test('reads the user count when the number and the word are in separate spans', () => {
   const html = fixture('dark-reader').replace(/>[\d,.]+\+? users?</, '><span class="MH16jb">8</span><span class="OPaHCf">users</span><');
   assert.equal(parseStorePage(html).users, '8');
+});
+
+test('reads short user counts such as 7M and 10K', () => {
+  const html = fixture('dark-reader').replace(/>[\d,.]+\+? users?</, '><span class="MH16jb">7M</span><span class="OPaHCf">users</span><');
+  assert.equal(parseStorePage(html).users, '7M');
+  const small = fixture('dark-reader').replace(/>[\d,.]+\+? users?</, '>10K users<');
+  assert.equal(parseStorePage(small).users, '10K');
 });

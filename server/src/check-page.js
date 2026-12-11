@@ -26,10 +26,15 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
-// "22,000,000" or "1,000,000+" -> number
+// "22,000,000", "1,000,000+", "7M" or "10K" -> number
 function parseUsers(text) {
-  const n = Number(String(text ?? '').replace(/[^\d]/g, ''));
-  return text && Number.isFinite(n) ? n : null;
+  const m = /^\s*([\d,.]+)\s*([KMB])?/i.exec(String(text ?? ''));
+  if (!m) return null;
+  const unit = { K: 1e3, M: 1e6, B: 1e9 }[(m[2] ?? '').toUpperCase()];
+  // With a K/M/B suffix the dot is a decimal point ("1.5M"); otherwise it is
+  // a thousands separator, as are commas.
+  const n = unit ? Number(m[1].replace(/,/g, '')) * unit : Number(m[1].replace(/[,.]/g, ''));
+  return Number.isFinite(n) ? Math.round(n) : null;
 }
 
 // What the web checker tells someone deciding whether to install. It has no
