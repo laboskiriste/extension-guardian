@@ -411,3 +411,12 @@ test('a well-known extension shows its sourced history, an unknown one shows non
   const unknown = renderCheckPage({ id: 'a'.repeat(32), info: { status: 'ok', title: 'X' } });
   assert.doesNotMatch(unknown, /public record/);
 });
+
+test('a removed extension with a public record still shows it, under its known name', () => {
+  const STYLISH = 'fjnbnpbmkenffdnngjfgmeleoegfcffe';
+  const html = renderCheckPage({ id: STYLISH, info: { status: 'not_found' } });
+  assert.match(html, /What is on the public record/);
+  assert.match(html, /SimilarWeb/);
+  assert.match(html, /No longer in the Chrome Web Store/);
+  assert.doesNotMatch(html, /Unknown extension/);
+});

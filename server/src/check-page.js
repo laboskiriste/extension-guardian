@@ -15,8 +15,8 @@ const UNSEEN_STORE = 'https://chromewebstore.google.com/detail/unseen-email-trac
 const DAY = 24 * 60 * 60 * 1000;
 
 // A name for an extension the store no longer shows: from a malware report,
-// or from our list of well-known removed extensions.
-const knownName = (id) => reportedName(id) ?? replacementFor(id)?.removed ?? null;
+// from our list of well-known removed extensions, or from its public record.
+const knownName = (id) => reportedName(id) ?? replacementFor(id)?.removed ?? historyFor(id)?.name ?? null;
 
 export function extractId(input) {
   return /[a-p]{32}/.exec(String(input ?? ''))?.[0] ?? null;
@@ -212,7 +212,7 @@ function resultHtml(id, info, access = null) {
       <div><strong>${v.label}</strong><span>${v.text}</span></div></div>
     ${v.action ? `<p class="text"><strong>What should I do?</strong> ${escapeHtml(v.action)}</p>` : ''}
     ${gone ? '' : `<p class="muted note">This checker has no history, so it can't tell whether this extension changed owner or asked for new permissions in the past. Extension Guardian watches the ones you have installed for that.</p>`}
-  </section>${gone ? '' : accessHtml(access)}${gone ? '' : historyHtml(id)}${replacementHtml(id)}
+  </section>${gone ? '' : accessHtml(access)}${historyHtml(id)}${replacementHtml(id)}
   ${info.status === 'ok' ? `<section class="card">
     <h2>Who makes it</h2><dl>${developerRows(info)}</dl>
     <p class="store-link"><a href="${storeUrl}" rel="noopener">View in the Chrome Web Store ↗</a></p>
