@@ -114,6 +114,30 @@ const HISTORY = {
       { label: 'Proofpoint, 2017', url: 'https://www.proofpoint.com/us/threat-insight/post/threat-actor-goes-chrome-extension-hijacking-spree' },
     ],
   },
+  fjnbnpbmkenffdnngjfgmeleoegfcffe: {
+    name: 'Stylish',
+    checked: '2026-12-12',
+    items: [
+      { when: 'August 2016', text: 'The original creator of Stylish sold it.' },
+      { when: 'January 2017', text: 'The new owner sold it again, and Stylish announced it was "now part of the SimilarWeb family".' },
+      { when: 'July 2018', text: 'Software engineer Robert Heaton reported that Stylish sent every website its users visited to its servers, together with a unique identifier. He wrote that the Chrome version had done this since January 2017. Two days after his post, Stylish was pulled from the Chrome and Firefox stores.' },
+    ],
+    sources: [
+      { label: 'Robert Heaton, July 2018', url: 'https://robertheaton.com/2018/07/02/stylish-browser-extension-steals-your-internet-history/' },
+      { label: 'Robert Heaton, August 2018', url: 'https://robertheaton.com/2018/08/16/stylish-is-back-and-you-still-shouldnt-use-it/' },
+    ],
+  },
+  pajkjnmeojmbapicmbpliphjmcekeaac: {
+    name: 'Cyberhaven',
+    checked: '2026-12-12',
+    items: [
+      { when: 'December 2024', text: 'After a phishing attack on an administrator, attackers took over the single admin account Cyberhaven used for the Chrome Web Store. Early on December 25 they published version 24.10.4 of the extension, with code that could send authenticated sessions and cookies to the attacker\'s domain. Cyberhaven removed it after detecting the compromise and released a clean version, 24.10.5. Researchers reported the same code in other Chrome extensions.' },
+    ],
+    sources: [
+      { label: 'TechCrunch, December 2024', url: 'https://techcrunch.com/2024/12/27/cyberhaven-says-it-was-hacked-to-publish-a-malicious-update-to-its-chrome-extension/' },
+      { label: 'BleepingComputer, December 2024', url: 'https://www.bleepingcomputer.com/news/security/cybersecurity-firms-chrome-extension-hijacked-to-steal-users-data/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
