@@ -138,6 +138,29 @@ const HISTORY = {
       { label: 'BleepingComputer, December 2024', url: 'https://www.bleepingcomputer.com/news/security/cybersecurity-firms-chrome-extension-hijacked-to-steal-users-data/' },
     ],
   },
+  pkoccklolohdacbfooifnpebakpbeipc: {
+    name: 'Enable Right Click & Copy – Smart Unlock + OCR',
+    checked: '2026-12-14',
+    items: [
+      { when: 'August 2026', text: 'Socket researchers reported that the extension was first developed by a legitimate organization, PreppHint, and was later acquired by a threat actor, who added malicious code in an update. It had around 70,000 users when the malicious code was introduced. Socket reported that the code loads modules from the attackers\' server, aimed mainly at stealing crypto wallet secrets. By the time of the report, the Chrome version had been removed from the Chrome Web Store, while the Edge version was still live.' },
+    ],
+    sources: [
+      { label: 'Socket, August 2026', url: 'https://www.socket.dev/blog/chrome-edge-extension-wallet-drainer' },
+      { label: 'Kaspersky, September 2026', url: 'https://www.kaspersky.com/blog/clickfix-malicious-browser-extensions/56428/' },
+    ],
+  },
+  alelhddbbhepgpmgidjdcjakblofbmce: {
+    name: 'Awesome Screenshot',
+    checked: '2026-12-14',
+    items: [
+      { when: 'August 2014', text: 'Ghacks reported that this Awesome Screenshot listing, then with more than 1.3 million users, sent URLs from users\' browsing history to a bot called niki-bot, which webmasters had noticed visiting pages that are not public. The listing had added a notice that using it requires permission "to capture anonymized click stream data", linking to a privacy policy on diigo.com.' },
+      { when: 'August 2014', text: 'Two days later Ghacks updated its article: the developers had added an option in the extension\'s advanced settings to turn the tracking off.' },
+    ],
+    sources: [
+      { label: 'Ghacks, August 2014', url: 'https://www.ghacks.net/2014/08/25/chromes-awesome-screenshot-extension-turns-spyware-here-are-alternatives/' },
+      { label: 'Archived copy', url: 'https://web.archive.org/web/2014/http://www.ghacks.net/2014/08/25/chromes-awesome-screenshot-extension-turns-spyware-here-are-alternatives/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
