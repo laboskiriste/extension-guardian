@@ -3,6 +3,7 @@ import { snapshotOf, diffSnapshots, diffStoreInfo, combinedChange, COMBINED_WIND
 import { fetchStoreInfoBatch } from './lib/store.js';
 import { IS_FIREFOX } from './lib/platform.js';
 import { planSiteRules } from './lib/sites.js';
+import { MAX_WATCHED, watchedAlertText } from './lib/watchlist.js';
 
 const STORE_CHECK_ALARM = 'store-check';
 const STORE_CHECK_MINUTES = 6 * 60;
@@ -190,6 +191,42 @@ async function checkStore(onlyIds = null) {
   await addAlerts(fresh);
 }
 
+// Looks up the watched extensions that aren't installed (installed ones are
+// covered by checkStore) and alerts on the same changes.
+async function checkWatchlist() {
+  const { watchlist } = await chrome.storage.local.get({ watchlist: {} });
+  const installed = new Set((await installedExtensions()).map((e) => e.id));
+  const ids = Object.keys(watchlist).filter((id) => !installed.has(id));
+  if (!ids.length) return;
+  let byId;
+  try {
+    byId = await fetchStoreInfoBatch(ids);
+  } catch (err) {
+    console.warn('Watch list check failed:', err.message);
+    return;
+  }
+  const fresh = [];
+  for (const id of ids) {
+    const info = byId[id];
+    if (!info) continue;
+    const item = watchlist[id];
+    const prev = item.info;
+    // A store page that flickers to "removed" is reported only once.
+    if (prev?.status === 'not_found' && info.status === 'not_found') continue;
+    const name = info.title ?? item.name;
+    for (const change of diffStoreInfo(name, prev, info)) {
+      fresh.push({ ...makeAlert({ id, name }, { ...change, ...watchedAlertText(change) }), watched: true });
+    }
+    item.info = info;
+    if (info.title) item.name = info.title;
+  }
+  // Re-read before saving: the user may have removed one meanwhile.
+  const latest = (await chrome.storage.local.get({ watchlist: {} })).watchlist;
+  for (const id of ids) if (latest[id] && watchlist[id]) latest[id] = watchlist[id];
+  await chrome.storage.local.set({ watchlist: latest });
+  await addAlerts(fresh);
+}
+
 // Drops everything we kept about extensions that are no longer installed,
 // alerts included: once an extension is gone, its warnings are settled.
 async function forget(ids) {
@@ -221,9 +258,10 @@ async function forgetSites(gone) {
 async function forgetMissing() {
   const installed = new Set((await installedExtensions()).map((e) => e.id));
   const { storeInfo, alerts } = await load();
-  const { siteRules } = await chrome.storage.local.get({ siteRules: {} });
-  const kept = [...Object.keys(storeInfo), ...Object.keys(siteRules), ...alerts.map((a) => a.extId)];
-  await forget(kept.filter((id) => !installed.has(id)));
+  const { siteRules, watchlist } = await chrome.storage.local.get({ siteRules: {}, watchlist: {} });
+  const kept = [...Object.keys(storeInfo), ...Object.keys(siteRules), ...alerts.filter((a) => !a.watched).map((a) => a.extId)];
+  // Watched extensions aren't installed on purpose; their alerts stay.
+  await forget(kept.filter((id) => !installed.has(id) && !watchlist[id]));
 }
 
 // "Keep off on these sites". Reading tab addresses needs the optional `tabs`
@@ -320,6 +358,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== STORE_CHECK_ALARM) return;
   serial(forgetMissing);
   queueStoreCheck();
+  serial(checkWatchlist);
 });
 
 // Fires for new installs and for updates of existing extensions.
@@ -340,6 +379,31 @@ const handlers = {
   async scan() {
     await queueScan();
     await queueStoreCheck();
+    await serial(checkWatchlist);
+  },
+  // Adds an extension to the watch list. The lookup also shows the user who
+  // makes it right away, so it works as a check before installing.
+  async watchAdd({ id }) {
+    const { watchlist } = await chrome.storage.local.get({ watchlist: {} });
+    if (watchlist[id]) throw new Error('Already on the watch list.');
+    if (Object.keys(watchlist).length >= MAX_WATCHED) throw new Error(`The watch list holds up to ${MAX_WATCHED} extensions.`);
+    let info;
+    try {
+      info = (await fetchStoreInfoBatch([id]))[id];
+    } catch {
+      throw new Error('Could not reach the store right now. Try again in a moment.');
+    }
+    if (!info) throw new Error('Could not read that store page. Try again in a moment.');
+    if (info.status !== 'ok') throw new Error('No extension with that link or id is listed in the store.');
+    watchlist[id] = { id, name: info.title ?? id, addedAt: Date.now(), info };
+    await chrome.storage.local.set({ watchlist });
+  },
+  async watchRemove({ id }) {
+    const { watchlist, alerts } = await chrome.storage.local.get({ watchlist: {}, alerts: [] });
+    delete watchlist[id];
+    const next = alerts.filter((a) => !(a.watched && a.extId === id));
+    await chrome.storage.local.set({ watchlist, alerts: next });
+    await updateBadge(next);
   },
   async markSeen() {
     const { alerts } = await load();

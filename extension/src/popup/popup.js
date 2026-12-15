@@ -4,6 +4,7 @@ import { IS_FIREFOX, STORE } from '../lib/platform.js';
 import { normalizeSite } from '../lib/sites.js';
 import { replacementFor } from '../lib/replacements.js';
 import { ACCESS_LABEL, ACTION_LABEL, RISK_LABEL, actionText, listAsText } from '../lib/report.js';
+import { MAX_WATCHED, parseExtensionRef } from '../lib/watchlist.js';
 import '../lib/family.js';
 
 const app = document.getElementById('app');
@@ -15,6 +16,11 @@ const expanded = new Set();
 // re-render doesn't wipe it, and why the last site they added was refused.
 const siteDrafts = {};
 const siteErrors = {};
+// The "Watch before you install" box: what is typed, the last error, and
+// whether a lookup is running.
+let watchDraft = '';
+let watchError = null;
+let watchBusy = false;
 // The name filter, shown once the list is long.
 const FILTER_FROM = 8;
 let filter = '';
@@ -61,7 +67,7 @@ async function load() {
     chrome.management.getAll(),
     chrome.storage.local.get({
       storeInfo: {}, alerts: [], lastStoreCheckAt: null, storeError: null, installedAt: null, ratePrompt: null, sharePrompt: null,
-      siteRules: {}, pausedBySites: [],
+      siteRules: {}, pausedBySites: [], watchlist: {},
     }),
   ]);
   const hasTabs = !IS_FIREFOX && await chrome.permissions.contains({ permissions: ['tabs'] });
@@ -141,8 +147,10 @@ function summary() {
 
 function alertCard(alert) {
   const actions = [
-    h('button', { class: 'link', onclick: () => { expanded.add(alert.extId); render(); document.getElementById(`ext-${alert.extId}`)?.scrollIntoView({ behavior: 'smooth' }); } }, 'Review'),
-    alert.type === 'ownership_changed' && h('button', {
+    alert.watched
+      ? h('a', { class: 'link', href: storePageUrl(alert.extId), target: '_blank', rel: 'noopener' }, 'Store page ↗')
+      : h('button', { class: 'link', onclick: () => { expanded.add(alert.extId); render(); document.getElementById(`ext-${alert.extId}`)?.scrollIntoView({ behavior: 'smooth' }); } }, 'Review'),
+    alert.type === 'ownership_changed' && !alert.watched && h('button', {
       class: 'link', onclick: async () => { await send('trust', { extId: alert.extId }); await send('dismiss', { id: alert.id }); refresh(); },
     }, 'I trust the new owner'),
     h('button', { class: 'link muted', onclick: async () => { await send('dismiss', { id: alert.id }); refresh(); } }, 'Dismiss'),
@@ -418,6 +426,67 @@ function extensionList() {
   ];
 }
 
+// "Watch before you install": paste a store link, see who makes the
+// extension, and get an alert if the owner changes or it is removed.
+function watchSection() {
+  const items = Object.values(data.watchlist).sort((a, b) => b.addedAt - a.addedAt);
+  const installedIds = new Set(data.exts.map((x) => x.ext.id));
+  const add = async (event) => {
+    event.preventDefault();
+    const id = parseExtensionRef(watchDraft, { firefox: IS_FIREFOX });
+    if (!id) {
+      watchError = watchDraft.trim()
+        ? `That doesn't look like ${IS_FIREFOX ? 'a Firefox Add-ons link' : 'a Chrome Web Store link or an extension id'}.`
+        : null;
+      render();
+      return;
+    }
+    watchBusy = true;
+    watchError = null;
+    render();
+    const res = await send('watchAdd', { id }).catch((err) => ({ ok: false, error: err.message }));
+    watchBusy = false;
+    if (res?.ok) watchDraft = '';
+    else watchError = res?.error ?? 'Something went wrong.';
+    await refresh();
+  };
+  return h('section', {},
+    h('h2', {}, 'Watch before you install'),
+    h('p', { class: 'muted' }, `Thinking of installing something? Paste its ${IS_FIREFOX ? 'Firefox Add-ons' : 'store'} link to see who makes it, and Guardian warns you if the developer changes or it is removed. Only the extension id is sent.`),
+    h('form', { class: 'site-form', onsubmit: add },
+      h('input', {
+        type: 'text', placeholder: IS_FIREFOX ? 'addons.mozilla.org/…' : 'chromewebstore.google.com/detail/…', 'aria-label': 'Store link of an extension to watch',
+        value: watchDraft, 'data-key': 'watch-input', disabled: watchBusy,
+        'aria-invalid': watchError ? 'true' : null, 'aria-describedby': watchError ? 'watch-error' : null,
+        oninput: (e) => { watchDraft = e.target.value; },
+      }),
+      h('button', { class: 'secondary', type: 'submit', disabled: watchBusy || items.length >= MAX_WATCHED }, watchBusy ? 'Looking…' : 'Watch'),
+    ),
+    watchError && h('p', { class: 'warn', id: 'watch-error', role: 'alert' }, watchError),
+    items.length > 0 && h('ul', { class: 'list' }, items.map((item) => {
+      const info = item.info;
+      const gone = info.status !== 'ok';
+      const facts = gone ? 'No longer listed in the store' : [
+        info.developerName ?? info.offeredBy,
+        info.users && `${info.users} users`,
+        info.updated && `updated ${info.updated}`,
+      ].filter(Boolean).join(' · ');
+      return h('li', { class: 'ext open' },
+        h('div', { class: 'ext-head' },
+          h('div', { class: 'ext-name' },
+            h('strong', {}, item.name),
+            h('span', {}, installedIds.has(item.id) ? 'Installed now, checked with your extensions' : facts)),
+          h('span', { class: `pill ${gone ? 'high' : 'low'}` }, gone ? 'Removed' : 'Watching')),
+        h('div', { class: 'actions' },
+          !gone && h('a', { class: 'link', href: storePageUrl(item.id), target: '_blank', rel: 'noopener' }, 'Store page ↗'),
+          h('button', {
+            class: 'link muted', 'aria-label': `Stop watching ${item.name}`,
+            onclick: async () => { await send('watchRemove', { id: item.id }); refresh(); },
+          }, 'Stop watching')));
+    })),
+  );
+}
+
 // Copies the list as plain text. Nothing is sent anywhere.
 async function copyList() {
   const text = listAsText(data.exts);
@@ -458,6 +527,7 @@ function render() {
       h('h2', {}, 'Your extensions'),
       extensionList(),
     ),
+    watchSection(),
     h('footer', {},
       `Store last checked ${timeAgo(data.lastStoreCheckAt)} · Only extension IDs leave your device`,
       data.exts.length > 0 && h('p', { class: 'export' },

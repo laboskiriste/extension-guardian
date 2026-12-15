@@ -452,3 +452,46 @@ test('new access alone, or a new owner alone, does not raise the combined alert'
   await send({ type: 'scan' });
   assert.ok(!storage.alerts.some((a) => a.extId === solo && a.type === 'owner_and_access'));
 });
+
+test('watch list: adding shows the developer, a new owner raises a watching alert, removal clears it', async () => {
+  installed = [];
+  Object.keys(storage).forEach((k) => delete storage[k]);
+  storePages = { [E]: page('Eve') };
+  let res = await send({ type: 'watchAdd', id: E });
+  assert.equal(res.ok, true);
+  assert.equal(storage.watchlist[E].info.developerName, 'Eve');
+  assert.equal(storage.watchlist[E].name, 'X');
+
+  res = await send({ type: 'watchAdd', id: E });
+  assert.equal(res.ok, false);
+  assert.match(res.error, /Already/);
+  res = await send({ type: 'watchAdd', id: F });
+  assert.equal(res.ok, false);
+  assert.match(res.error, /listed/);
+
+  storePages[E] = page('Mallory');
+  await send({ type: 'scan' });
+  const alert = storage.alerts.find((a) => a.extId === E);
+  assert.ok(alert, 'owner change alert');
+  assert.equal(alert.watched, true);
+  assert.equal(alert.severity, 'high');
+  assert.match(alert.title, /^Watching: /);
+  assert.equal(storage.watchlist[E].info.developerName, 'Mallory');
+
+  // Cleanup of uninstalled extensions must not delete a watch alert.
+  listeners.alarm({ name: 'store-check' });
+  await settle();
+  assert.ok(storage.alerts.some((a) => a.extId === E));
+
+  await send({ type: 'watchRemove', id: E });
+  assert.equal(storage.watchlist[E], undefined);
+  assert.equal(storage.alerts.some((a) => a.extId === E), false);
+});
+
+test('watch list: holds at most 20 extensions', async () => {
+  Object.keys(storage).forEach((k) => delete storage[k]);
+  storage.watchlist = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`w${i}`, { id: `w${i}`, name: 'w', addedAt: 1, info: { status: 'ok' } }]));
+  const res = await send({ type: 'watchAdd', id: E });
+  assert.equal(res.ok, false);
+  assert.match(res.error, /up to 20/);
+});

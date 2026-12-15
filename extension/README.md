@@ -11,6 +11,7 @@ A browser extension for Chrome (and Edge, Brave) and Firefox that watches your o
 - **Removed from the store**: Google often takes down malware this way.
 - **Sideloaded extensions**, and extensions that update from outside the store.
 - **Help after a removal**: what to do next, and a trusted replacement for well-known extensions such as uBlock Origin (`src/lib/replacements.js`).
+- **Watch before you install:** paste a store link to see the developer of an extension you don't have yet, and get an alert if it changes owner or is removed. Free; only the extension id is sent.
 - **Keep off on these sites** (Chrome only): turns an extension off while one of the user's sites is open in any tab, and back on once it's closed. It needs the optional `tabs` permission, asked for when the user adds a first site. The tab address is checked on the device only.
 
 Rating and change detection run locally. Chrome does not let extensions read Chrome Web Store pages, so developer information comes from a small server, `../server`. The extension sends it only the IDs of installed extensions, nothing about the user. In Firefox, the extension asks the public addons.mozilla.org API directly and never contacts our server.
@@ -42,6 +43,7 @@ npm run package:firefox  # Firefox zip in ../store, built in build/firefox
 | `src/lib/permissions.js` | Permission weights and plain-language text |
 | `src/lib/changes.js` | Detects new permissions, owner changes and store removal |
 | `src/lib/store.js` | Parses Chrome Web Store pages (used by the server), asks the server for results, and asks Firefox Add-ons directly in Firefox |
+| `src/lib/watchlist.js` | Watch before you install: store link or id input, alert wording |
 | `src/lib/sites.js` | Keep off on these sites: site input and which extensions to turn off or on |
 | `src/lib/replacements.js` | Trusted replacements for well-known extensions removed from the store |
 | `src/lib/report.js` | The list as plain text, for "Copy the list as text" |
