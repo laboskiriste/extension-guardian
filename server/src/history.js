@@ -161,6 +161,29 @@ const HISTORY = {
       { label: 'Archived copy', url: 'https://web.archive.org/web/2014/http://www.ghacks.net/2014/08/25/chromes-awesome-screenshot-extension-turns-spyware-here-are-alternatives/' },
     ],
   },
+  bigefpfhnfcobdlfbedofhhaibnlghod: {
+    name: 'MEGA',
+    checked: '2026-12-16',
+    items: [
+      { when: 'September 2018', text: 'MEGA reported that on 4 September an unknown attacker uploaded a trojaned version 3.39.4 of its Chrome extension to the Chrome Web Store. On install or update it asked for access to read and change all data on the websites you visit, which the real extension does not need. MEGA said it would send credentials for sites including amazon.com, live.com, github.com, google.com, myetherwallet.com, mymonero.com and idex.market to a server in Ukraine. Four hours later MEGA published a clean version, 3.39.5, and Google removed the extension five hours after the breach. MEGA said its Firefox extension was not affected and that it was investigating how its Chrome Web Store account had been compromised.' },
+    ],
+    sources: [
+      { label: 'TorrentFreak, September 2018', url: 'https://torrentfreak.com/rogue-mega-chrome-extension-stole-passwords-and-crypto-keys-180905/' },
+      { label: 'Security Affairs, September 2018', url: 'https://securityaffairs.com/75934/hacking/mega-chrome-browser-extension-hacked.html' },
+    ],
+  },
+  gabfmnliflodkdafenbcpjdlppllnemd: {
+    name: 'Save image as Type',
+    checked: '2026-12-16',
+    items: [
+      { when: 'Late 2025', text: '9to5Google reported that the developer\'s email on the listing changed from Image4Tools to "Lauren Bridge", which suggests the extension, with at least one million users, was sold.' },
+      { when: 'March 2026', text: 'Google blocked the extension, removed it from the Chrome Web Store and warned users that it contains malware. 9to5Google reported that code in its inject.js file contacted a server and loaded affiliate codes for 578 identifiable sites, taking the commission on users\' purchases. Windows Central reported that Microsoft had removed it from the Edge add-ons store about a year earlier.' },
+    ],
+    sources: [
+      { label: '9to5Google, March 2026', url: 'https://9to5google.com/2026/03/16/image-saving-chrome-extension-removed-as-malware/' },
+      { label: 'Windows Central, March 2026', url: 'https://www.windowscentral.com/software-apps/google-promoted-a-malicious-chrome-extension-after-microsoft-banned-it' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
