@@ -184,6 +184,29 @@ const HISTORY = {
       { label: 'Windows Central, March 2026', url: 'https://www.windowscentral.com/software-apps/google-promoted-a-malicious-chrome-extension-after-microsoft-banned-it' },
     ],
   },
+  gkojfkhlekighikafcpjkiklfbnlmeio: {
+    name: 'Hola VPN',
+    checked: '2026-12-17',
+    items: [
+      { when: 'July 2018', text: 'MyEtherWallet, a popular crypto wallet service, warned that it had received a report that the Hola Chrome extension was hacked for about five hours and that the attack was logging users\' activity on MyEtherWallet. It told anyone who had used the site with Hola in the previous 24 hours to move their tokens to a new wallet. TechCrunch reported that MyEtherWallet itself was not compromised and that, according to MyEtherWallet, the attack appeared to come from a Russian-based IP address.' },
+    ],
+    sources: [
+      { label: 'TechCrunch, July 2018', url: 'https://techcrunch.com/2018/07/09/myetherwallet-hit-by-attack-hola/' },
+      { label: 'The Next Web, July 2018', url: 'https://thenextweb.com/news/mew-hack-hola' },
+    ],
+  },
+  kdenlnncndfnhkognokgfpabgkgehodd: {
+    name: 'QuickLens – Search Screen with Google Lens',
+    checked: '2026-12-17',
+    items: [
+      { when: 'February 2026', text: 'Researchers at Annex reported that the extension, with about 7,000 users and at one point a featured badge, had been listed for sale on ExtensionHub and that on 1 February its owner changed to "LLC Quick Lens". On 17 February version 5.8 added new permissions, stripped security headers such as Content-Security-Policy from all pages, and loaded scripts from a remote server. BleepingComputer found that these scripts showed fake Google Update alerts leading to malware, tried to steal crypto wallet seed phrases, and captured login credentials, payment information and other form data.' },
+      { when: 'February 2026', text: 'Google removed QuickLens from the Chrome Web Store, and Chrome disables it for users who have it installed.' },
+    ],
+    sources: [
+      { label: 'BleepingComputer, February 2026', url: 'https://www.bleepingcomputer.com/news/security/quicklens-chrome-extension-steals-crypto-shows-clickfix-attack/' },
+      { label: 'Cybersecurity Help, March 2026', url: 'https://www.cybersecurity-help.cz/blog/5284.html' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
