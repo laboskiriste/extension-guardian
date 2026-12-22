@@ -207,6 +207,30 @@ const HISTORY = {
       { label: 'Cybersecurity Help, March 2026', url: 'https://www.cybersecurity-help.cz/blog/5284.html' },
     ],
   },
+  egjidjbpglichdcondbcbdnbeeppgdph: {
+    name: 'Trust Wallet',
+    checked: '2026-12-22',
+    items: [
+      { when: 'December 2025', text: 'Trust Wallet said that on December 24 an unauthorized, malicious version 2.68 of its browser extension was published to the Chrome Web Store outside its standard release process. The code let the attacker access sensitive wallet data and make transactions without the user\'s approval. Trust Wallet told users to disable version 2.68 and update to 2.69, and said its mobile app and other extension versions were not affected.' },
+      { when: 'December 2025', text: 'Trust Wallet identified 2,520 wallet addresses drained in the incident and linked about $8.5 million in affected assets to 17 addresses controlled by the attacker, which had also drained wallets unrelated to Trust Wallet. It said it would voluntarily reimburse affected users. It reported that its developer GitHub secrets had been exposed in the Sha1-Hulud npm supply-chain attack in November 2025, giving the attacker the extension\'s source code and a Chrome Web Store API key that allowed uploads without its internal review.' },
+    ],
+    sources: [
+      { label: 'Trust Wallet, incident update', url: 'https://trustwallet.com/blog/announcements/trust-wallet-browser-extension-v268-incident-community-update' },
+      { label: 'BleepingComputer, December 2025', url: 'https://www.bleepingcomputer.com/news/security/trust-wallet-confirms-extension-hack-led-to-7-million-crypto-theft/' },
+    ],
+  },
+  eppiocemhmnlbhjplcgkofciiegomcon: {
+    name: 'Urban VPN Proxy',
+    checked: '2026-12-22',
+    items: [
+      { when: 'July 2025', text: 'Koi Security reported that version 5.5.0 of Urban VPN Proxy, released on July 9, 2025, added code that captures users\' conversations with AI chat services, including ChatGPT, Claude, Gemini and Microsoft Copilot, and sends them to Urban VPN\'s servers. Koi reported that this was on by default, ran whether or not the VPN was connected, and could only be stopped by uninstalling the extension.' },
+      { when: 'December 2025', text: 'Koi Security published its findings. The extension then had over 6 million Chrome users and a Featured badge. Koi reported that Urban VPN is operated by Urban Cyber Security Inc., which is affiliated with the data broker BiScience, and quoted its privacy policy saying that AI prompts are disclosed for marketing analytics purposes. Koi found the same code in the publisher\'s 1ClickVPN Proxy, Urban Browser Guard and Urban Ad Blocker. The Register wrote to Urban VPN, BiScience and 1ClickVPN at their privacy addresses, and all three emails bounced.' },
+    ],
+    sources: [
+      { label: 'Koi Security, December 2025 (archived)', url: 'https://web.archive.org/web/20251216033711/https://www.koi.ai/blog/urban-vpn-browser-extension-ai-conversations-data-collection' },
+      { label: 'The Register, December 2025', url: 'https://www.theregister.com/2025/12/16/chrome_edge_privacy_extensions_quietly/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
