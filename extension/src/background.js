@@ -1,5 +1,5 @@
 import { assessRisk, isFromStore } from './lib/risk.js';
-import { snapshotOf, diffSnapshots, diffStoreInfo, combinedChange, COMBINED_WINDOW_MS } from './lib/changes.js';
+import { snapshotOf, diffSnapshots, diffStoreInfo, combinedChange, accessSummary, COMBINED_WINDOW_MS } from './lib/changes.js';
 import { fetchStoreInfoBatch } from './lib/store.js';
 import { IS_FIREFOX } from './lib/platform.js';
 import { planSiteRules } from './lib/sites.js';
@@ -105,9 +105,12 @@ async function scanInstalled({ baseline = false } = {}) {
       fresh.push(...changes.map((c) => makeAlert(ext, c)));
       // The store check may already have seen a new owner.
       const owner = storeInfo[ext.id]?.ownershipChanged;
-      if (owner && Date.now() - owner.at < COMBINED_WINDOW_MS
-        && changes.some((c) => c.type === 'new_permissions' || c.type === 'new_hosts')) {
-        fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to)));
+      const access = changes.filter((c) => c.type === 'new_permissions' || c.type === 'new_hosts');
+      if (owner && Date.now() - owner.at < COMBINED_WINDOW_MS && access.length) {
+        fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to, {
+          ownerAt: owner.at,
+          access: access.map((c) => ({ at: Date.now(), text: accessSummary(c) })),
+        })));
       }
     } else if (!baseline) {
       // The store hasn't been checked yet here, so this only sees install
@@ -182,9 +185,13 @@ async function checkStore(onlyIds = null) {
     storeInfo[ext.id] = info;
     fresh.push(...changes.map((c) => makeAlert(ext, c)));
     // The local scan may already have seen the update that added access.
-    if (owner && kept.some((a) => a.extId === ext.id
-      && (a.type === 'new_permissions' || a.type === 'new_hosts') && Date.now() - a.at < COMBINED_WINDOW_MS)) {
-      fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to)));
+    const access = kept.filter((a) => a.extId === ext.id
+      && (a.type === 'new_permissions' || a.type === 'new_hosts') && Date.now() - a.at < COMBINED_WINDOW_MS);
+    if (owner && access.length) {
+      fresh.push(makeAlert(ext, combinedChange(ext.name, owner.from, owner.to, {
+        ownerAt: Date.now(),
+        access: access.map((a) => ({ at: a.at, text: accessSummary(a) })),
+      })));
     }
   }
   await chrome.storage.local.set({ storeInfo, lastStoreCheckAt: Date.now(), storeError: null });

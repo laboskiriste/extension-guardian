@@ -427,6 +427,10 @@ test('new access and then a new owner raise one combined alert', async () => {
   assert.equal(combined.length, 1);
   assert.equal(combined[0].severity, 'high');
   assert.match(combined[0].detail, /"Gina" to "Shady Growth LLC"/);
+  // Both days are named, and what the update added is spelled out.
+  const year = String(new Date().getFullYear());
+  assert.match(combined[0].detail, new RegExp(`On \\d+ \\w+ ${year}: the developer changed`));
+  assert.match(combined[0].detail, new RegExp(`On \\d+ \\w+ ${year}: an update added: .*every website`));
 });
 
 test('a new owner and then new access raise the combined alert too', async () => {
@@ -440,7 +444,10 @@ test('a new owner and then new access raise the combined alert too', async () =>
 
   installed = [ext(H, { version: '2.0', permissions: ['storage', 'history'] })];
   await send({ type: 'scan' });
-  assert.equal(storage.alerts.filter((a) => a.extId === H && a.type === 'owner_and_access').length, 1);
+  const [combined] = storage.alerts.filter((a) => a.extId === H && a.type === 'owner_and_access');
+  assert.ok(combined);
+  assert.match(combined.detail, /"Hana" to "Shady Growth LLC"/);
+  assert.match(combined.detail, /an update added: .*history/i);
 });
 
 test('new access alone, or a new owner alone, does not raise the combined alert', async () => {

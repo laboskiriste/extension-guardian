@@ -2,6 +2,10 @@
 
 Versions of the Extension Guardian browser extension. The server and web checker in `../server` are deployed separately and are not listed here.
 
+## 0.3.1 (2026-12-23)
+
+- **The combined alert says what happened and when:** the serious "new owner and more access" alert now gives the day the new owner was noticed (with the previous and new developer), and the day each update added access, with what it added in plain words (for example "can now read and change every website"). It was asked for by several users. No new permissions, nothing new sent anywhere.
+
 ## 0.3.0 (2026-12-15)
 
 - **Watch before you install:** paste the store link of an extension you are thinking of installing. Guardian shows who makes it, and warns you if the developer changes or it is removed from the store before or after you install it. Up to 20 extensions, checked every six hours with the rest. Free, no new permissions, and only the extension id is sent, like for installed extensions.

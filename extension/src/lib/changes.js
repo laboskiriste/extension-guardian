@@ -82,12 +82,36 @@ export function diffSnapshots(prev, cur) {
 // second.
 export const COMBINED_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
-export function combinedChange(name, from, to) {
+// "14 Dec 2026", in the user's own time zone.
+function dayText(time) {
+  return new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// What an alert about new access added, in plain words.
+export function accessSummary(change) {
+  if (change.type === 'new_hosts') {
+    return change.severity === 'high' ? 'can now read and change every website' : `can now reach more websites (${change.detail})`;
+  }
+  return change.detail;
+}
+
+// `ownerAt` is when the new owner was noticed. `access` lists what the update
+// added: { at, text } for each alert (the time it was noticed).
+export function combinedChange(name, from, to, { ownerAt, access = [] } = {}) {
+  const sentence = (time, text) => (Number.isFinite(time)
+    ? `On ${dayText(time)}: ${text}.`
+    : `${text[0].toUpperCase()}${text.slice(1)}.`);
+  const parts = [sentence(ownerAt, `the developer changed from "${from}" to "${to}"`)];
+  for (const item of access) parts.push(sentence(item.at, `an update added: ${item.text}`));
+  if (!access.length) parts.push('A recent update added access.');
+  parts.push('This is the pattern behind sold extensions that turn into adware or spyware. Consider removing it until you know who runs it now.');
   return {
     type: 'owner_and_access',
     severity: 'high',
     title: `${name}: new owner and more access`,
-    detail: `The developer changed from "${from}" to "${to}" and a recent update added access. This is the pattern behind sold extensions that turn into adware or spyware. Consider removing it until you know who runs it now.`,
+    detail: parts.join(' '),
+    from,
+    to,
   };
 }
 
