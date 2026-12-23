@@ -231,6 +231,31 @@ const HISTORY = {
       { label: 'The Register, December 2025', url: 'https://www.theregister.com/2025/12/16/chrome_edge_privacy_extensions_quietly/' },
     ],
   },
+  gomekmidlodglbbmalcneegieacbdmki: {
+    name: 'Avast Online Security',
+    checked: '2026-12-23',
+    items: [
+      { when: 'October 2019', text: 'Adblock Plus creator Wladimir Palant reported that Avast Online Security, Avast SafePrice and their AVG counterparts upload detailed browsing profiles of their users, including the addresses of pages visited, how the user arrived at them, and tab and window identifiers.' },
+      { when: 'December 2019', text: 'After similar action by Mozilla and Opera, Google removed Avast Online Security, Avast SafePrice and AVG SafePrice from the Chrome Web Store on December 17. On December 20 Avast Online Security was back in the store, after Avast said it had limited its use of data and explained the changes in its privacy policy.' },
+      { when: 'June 2024', text: 'The US Federal Trade Commission finalized an order against Avast, first announced in February. The FTC alleged that Avast collected browsing information through its browser extensions and antivirus software, stored it indefinitely and sold it, without adequate notice or consent, to more than 100 third parties through its subsidiary Jumpshot. The order bans Avast from selling or licensing web browsing data for advertising and requires it to pay $16.5 million.' },
+    ],
+    sources: [
+      { label: '9to5Google, December 2019', url: 'https://9to5google.com/2019/12/17/chrome-avast-extensions-removed/' },
+      { label: 'FTC, June 2024', url: 'https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-finalizes-order-avast-banning-it-selling-or-licensing-web-browsing-data-advertising-requiring-it' },
+    ],
+  },
+  llimhhconnjiflfimocjggfjdlmlhblm: {
+    name: 'Reader Mode',
+    checked: '2026-12-23',
+    items: [
+      { when: 'December 2024', text: 'Researchers named Reader Mode among the extensions hit by the campaign that also compromised Cyberhaven\'s extension, where a phished employee let a malicious app called "Privacy Policy Extension" publish an update with code that stole cookies and other data, focused on Facebook accounts. Island listed Reader Mode version 1.5.7 among the known or suspected compromised extensions it found by matching the same code patterns.' },
+      { when: 'December 2024', text: 'Secure Annex, as quoted by RH-ISAC, listed Reader Mode 1.5.7 as a confirmed compromise, with about 300,000 users, patched in version 1.5.8 on December 18 and removed from the Chrome Web Store on December 19.' },
+    ],
+    sources: [
+      { label: 'Island, December 2024', url: 'https://island.io/info/cyberhaven-and-extension-takeover-incident' },
+      { label: 'RH-ISAC, December 2024', url: 'https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
