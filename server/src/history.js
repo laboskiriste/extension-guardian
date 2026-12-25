@@ -256,6 +256,30 @@ const HISTORY = {
       { label: 'RH-ISAC, December 2024', url: 'https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/' },
     ],
   },
+  hihblcmlaaademjlakdpicchbjnnnkbo: {
+    name: 'Proxy SwitchyOmega (V3)',
+    checked: '2026-12-25',
+    items: [
+      { when: 'December 2024', text: 'Researchers named Proxy SwitchyOmega (V3) among the extensions hit by the campaign that also compromised Cyberhaven\'s extension, where a phished employee let a malicious app publish an update with code that stole cookies and other data. Island listed version 3.0.2 among the known or suspected compromised extensions it found by matching the same code patterns.' },
+      { when: 'December 2024', text: 'Secure Annex, as quoted by RH-ISAC, listed Proxy SwitchyOmega (V3) 3.0.2 as a confirmed compromise, with about 10,000 users, updated on December 30, and included the domain switchyomega[.]pro among the related indicators of compromise.' },
+    ],
+    sources: [
+      { label: 'Island, December 2024', url: 'https://island.io/info/cyberhaven-and-extension-takeover-incident' },
+      { label: 'RH-ISAC, December 2024', url: 'https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/' },
+    ],
+  },
+  dpggmcodlahmljkhlmpgpdcffdaoccni: {
+    name: 'Internxt VPN',
+    checked: '2026-12-25',
+    items: [
+      { when: 'December 2024', text: 'Researchers named Internxt VPN among the extensions hit by the campaign that also compromised Cyberhaven\'s extension. According to Jaime Blasco\'s analysis, as reported by CyberInsider, an update on December 25 added a content script that ran on all websites and communicated with internxtvpn[.]pro.' },
+      { when: 'December 2024', text: 'Secure Annex, as quoted by RH-ISAC, listed Internxt VPN 1.1.1 as a confirmed compromise, with about 10,000 users, patched in version 1.2.0 on December 29.' },
+    ],
+    sources: [
+      { label: 'CyberInsider, December 2024', url: 'https://cyberinsider.com/multiple-chrome-vpn-extensions-compromised-in-coordinated-attack/' },
+      { label: 'RH-ISAC, December 2024', url: 'https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
