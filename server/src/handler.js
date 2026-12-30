@@ -22,7 +22,10 @@ const MAX_IDS = 40;
 // this budget get status "error", which the extension retries on its next check.
 const MAX_STORE_FETCHES = 20;
 const CONCURRENCY = 4;
-const CACHE_SECONDS = 6 * 60 * 60;
+// Each cache miss is one Workers KV write, and the free plan allows 1,000 a day.
+// Twelve hours halves the writes for ids asked about all day. The extension still
+// checks every six hours; a change in the store can show up a little later.
+const CACHE_SECONDS = 12 * 60 * 60;
 const ID_PATTERN = /^[a-p]{32}$/;
 const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 

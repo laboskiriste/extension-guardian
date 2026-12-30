@@ -89,7 +89,7 @@ test('the Worker caches store lookups in KV with at least a 60 second TTL', asyn
   }
   assert.equal(puts.length, 1);
   assert.equal(puts[0].key, `https://cache.internal/store/${ID}`);
-  assert.equal(puts[0].options.expirationTtl, 6 * 60 * 60);
+  assert.equal(puts[0].options.expirationTtl, 12 * 60 * 60);
 });
 
 test('a failing KV never fails the lookup', async () => {
