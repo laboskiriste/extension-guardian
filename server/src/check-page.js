@@ -866,6 +866,20 @@ const PERMISSION_LABELS = {
 const millions = (n) => `${Math.round(n / 1e6).toLocaleString('en-US')} million`;
 const pct = (n, of) => `${Math.round((100 * n) / of)}%`;
 
+const PAIR_MEANING = {
+  'allSites+webRequest': 'Can see the address of the requests every page makes.',
+  'allSites+cookies': 'Can read and change the cookies of every site, including the ones that keep you signed in.',
+  'cookies+webRequest': 'Can read cookies and watch network requests.',
+  'allSites+cookies+webRequest': 'All three: every page, every request and every cookie.',
+  'allSites+nativeMessaging': 'Every page, plus a link to a program on your computer.',
+  'allSites+management': 'Every page, plus the ability to turn your other extensions off.',
+  'allSites+history': 'Every page, plus your whole browsing history.',
+  'cookies+history': 'Cookies and your whole browsing history.',
+  'allSites+debugger': 'Every page, plus full control of a tab through the debugger.',
+  'allSites+clipboardRead': 'Every page, plus what you copy.',
+};
+const PAIR_NAME = { allSites: 'All websites' };
+
 export function renderReportPage(r) {
   const date = new Date(`${r.checked}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const stat = (big, text) => `<div class="card stat"><strong>${big}</strong><span>${text}</span></div>`;
@@ -875,6 +889,26 @@ export function renderReportPage(r) {
   const stale = r.stale.map((e) => `
     <tr><td><a href="${extensionPath(e.id, e.name)}">${escapeHtml(e.name)}</a>${e.developer ? `<br><span class="muted">${escapeHtml(e.developer)}</span>` : ''}</td>
       <td>${escapeHtml(e.users ?? '')}</td><td>${escapeHtml(e.updated ?? '')}</td></tr>`).join('');
+  const pairRows = r.pairs ? r.pairs.combinations.map((c) => {
+    const key = c.uses.join('+');
+    return `
+    <tr><td>${c.uses.map((u) => (PAIR_NAME[u] ? escapeHtml(PAIR_NAME[u]) : `<code>${escapeHtml(u)}</code>`)).join(' + ')}</td>
+      <td>${c.count}</td><td>${escapeHtml(PAIR_MEANING[key] ?? '')}</td></tr>`;
+  }).join('') : '';
+  const pairDate = r.pairs ? new Date(`${r.pairs.checked}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+  const pairs = r.pairs ? `
+<section class="card">
+  <h2>Permissions that come together</h2>
+  <p class="text">Counting each permission on its own hides what two of them can do together. This table is a newer pass over the same list,
+  read on ${pairDate}: ${r.pairs.analyzed} of the ${r.pairs.listed} manifests could be read, so the counts differ from the figures above.
+  "All websites" means the extension can read and change every site you open.</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Together</th><th>Extensions</th><th>What the pair can reach</th></tr></thead>
+    <tbody>${pairRows}</tbody>
+  </table></div>
+  <p class="note">These are what an extension is able to do, not what it does. Most of them have an honest reason for the pair, and the same
+  pair is what a buyer inherits in a sale.</p>
+</section>` : '';
   return layout({
     title: `We checked the ${r.listed} most popular Chrome extensions · Extension Guardian`,
     description: `${pct(r.broad, r.analyzed)} of the most popular Chrome extensions can read and change everything on every website. What they can access, who makes them, and which ones are no longer maintained.`,
@@ -904,6 +938,7 @@ export function renderReportPage(r) {
   <p class="text muted">How many of the ${r.analyzed} extensions ask for each permission.</p>
   <ul class="bars">${bars}</ul>
 </section>
+${pairs}
 <section class="card">
   <h2>Full access, no update in over a year</h2>
   <p class="text">${r.staleBroad} extensions with access to every website, used by ${millions(r.staleBroadInstalls)} people combined,

@@ -36,6 +36,23 @@ export const REPORT = {
   "management": 5,
   "debugger": 3
  },
+ "pairs": {
+  "checked": "2026-12-30",
+  "listed": 150,
+  "analyzed": 139,
+  "combinations": [
+   { "uses": ["allSites", "webRequest"], "count": 36 },
+   { "uses": ["allSites", "cookies"], "count": 29 },
+   { "uses": ["cookies", "webRequest"], "count": 22 },
+   { "uses": ["allSites", "cookies", "webRequest"], "count": 19 },
+   { "uses": ["allSites", "nativeMessaging"], "count": 9 },
+   { "uses": ["allSites", "management"], "count": 4 },
+   { "uses": ["allSites", "history"], "count": 3 },
+   { "uses": ["cookies", "history"], "count": 3 },
+   { "uses": ["allSites", "debugger"], "count": 2 },
+   { "uses": ["allSites", "clipboardRead"], "count": 2 }
+  ]
+ },
  "stale": [
   {
    "id": "nnnmhgkokpalnmbeighfomegjfkklkle",

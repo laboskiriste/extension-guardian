@@ -273,6 +273,7 @@ test('report numbers add up and its links work', async () => {
   assert.equal(REPORT.stale.reduce((sum, e) => sum + usersOf(e.users), 0), REPORT.staleBroadInstalls);
   assert.equal(POPULAR.length, REPORT.listed);
   for (const n of Object.values(REPORT.permissions)) assert.ok(n <= REPORT.analyzed);
+  for (const c of REPORT.pairs.combinations) assert.ok(c.count <= REPORT.pairs.analyzed, c.uses.join('+'));
 
   const html = await body('/report/popular-chrome-extensions-2026');
   const links = [...new Set([...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]))];
