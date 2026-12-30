@@ -6,7 +6,7 @@ import { parseStorePage } from '../../extension/src/lib/store.js';
 import { lookupAccess } from './access.js';
 import { PRIVACY_HTML } from './privacy.js';
 import {
-  extractId, extensionPath, renderCheckPage, renderHowPage, renderSellPage, renderPermissionsPage, renderIncidentPage, renderIncidentsPage, renderNotFoundPage, renderPopularPage, renderReportPage, renderSitemap,
+  extractId, canonicalPath, renderCheckPage, renderHowPage, renderSellPage, renderPermissionsPage, renderIncidentPage, renderIncidentsPage, renderNotFoundPage, renderPopularPage, renderReportPage, renderSitemap,
   REPORT_PATH, OG_DEFAULT_PATH, OG_REPORT_PATH, ROBOTS, FAVICON_PATH, FAVICON_SVG, HOW_PATH, INCIDENTS_PATH, SELL_PATH, PERMISSIONS_PATH, MANIFEST, MANIFEST_PATH,
   SITE, OLD_HOST,
 } from './check-page.js';
@@ -141,7 +141,7 @@ async function checkerPage(url, { fetchImpl, cache, limited }) {
     const id = extractId(query);
     if (!id) return html(renderCheckPage({ query, popular: POPULAR }), 200, query ? NO_STORE : STATIC);
     const info = await safeLookup(id);
-    return redirect(info.status === 'ok' ? extensionPath(id, info.title) : `/extension/${id}`);
+    return redirect(info.status === 'ok' ? canonicalPath(id, info.title) : `/extension/${id}`);
   }
   const match = /^\/extension\/(?:[a-z0-9-]+\/)?([a-p]{32})\/?$/.exec(url.pathname);
   if (match) {

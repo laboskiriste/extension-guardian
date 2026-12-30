@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { handleRequest } from '../src/handler.js';
-import { renderCheckPage, renderSitemap, extensionPath } from '../src/check-page.js';
+import { renderCheckPage, renderSitemap, extensionPath, canonicalPath } from '../src/check-page.js';
 import { INCIDENTS } from '../src/incidents.js';
 import { POPULAR } from '../src/popular.js';
 import { REPORT } from '../src/report-data.js';
@@ -420,4 +420,19 @@ test('a removed extension with a public record still shows it, under its known n
   assert.match(html, /SimilarWeb/);
   assert.match(html, /No longer in the Chrome Web Store/);
   assert.doesNotMatch(html, /Unknown extension/);
+});
+
+test('a page and the sitemap name the same address, even when the store title differs from our name', async () => {
+  const { historyEntries } = await import('../src/history.js');
+  const xml = renderSitemap();
+  const locs = [...xml.matchAll(/<loc>https:\/\/guardian\.tinyward\.org([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const entries = historyEntries();
+  assert.ok(entries.length > 10);
+  for (const e of entries) {
+    const path = canonicalPath(e.id, e.name);
+    assert.ok(locs.includes(path), `${e.name} in the sitemap`);
+    // A long store title that slugifies differently must not change the canonical address.
+    const html = renderCheckPage({ id: e.id, info: { status: 'ok', title: `${e.name} Free Privacy Ad Blocker for Everyone` } });
+    assert.ok(html.includes(`rel="canonical" href="https://guardian.tinyward.org${path}"`), `${e.name} canonical`);
+  }
 });

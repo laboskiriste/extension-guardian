@@ -241,6 +241,12 @@ export const slugify = (name) => (String(name).split(/\s[-–—:|]\s|:\s/)[0].t
 
 export const extensionPath = (id, name) => `/extension/${slugify(name)}/${id}`;
 
+// The address a page names as canonical, and the one the sitemap lists. An
+// extension with a name of its own here (incident report, public record) keeps
+// it, so the live store title changing doesn't make the sitemap and the page
+// disagree about the address.
+export const canonicalPath = (id, storeTitle) => extensionPath(id, knownName(id) ?? storeTitle);
+
 const STYLE = `
   :root {
     color-scheme: light;
@@ -573,7 +579,7 @@ ${FEATURES}`
       : '';
   const home = !id && !invalid;
   let canonical = '/';
-  if (id) canonical = info?.status === 'error' ? null : (shownName ? extensionPath(id, shownName) : `/extension/${id}`);
+  if (id) canonical = info?.status === 'error' ? null : (shownName ? canonicalPath(id, info?.title) : `/extension/${id}`);
   return layout({
     title: name ? `Is ${name} safe? · Extension Guardian` : 'Is this Chrome extension safe? · Extension Guardian',
     description: id
@@ -977,9 +983,9 @@ export function renderSitemap() {
   // The extensions named in incident reports are removed from the store and
   // have a page of their own ("removed after a malware report"). People who
   // still have one installed search for its name, so these pages go in.
-  const reported = INCIDENTS.flatMap((i) => i.extensions.filter((e) => e.store === 'chrome').map((e) => extensionPath(e.id, e.name)));
+  const reported = INCIDENTS.flatMap((i) => i.extensions.filter((e) => e.store === 'chrome').map((e) => canonicalPath(e.id, e.name)));
   // Pages with a sourced public record (history.js) have something of their own too.
-  const extensions = [...REPORT.stale.map((e) => extensionPath(e.id, e.name)), ...reported, ...historyEntries().map((e) => extensionPath(e.id, e.name))];
+  const extensions = [...REPORT.stale.map((e) => canonicalPath(e.id, e.name)), ...reported, ...historyEntries().map((e) => canonicalPath(e.id, e.name))];
   const urls = [...new Set(['/', '/popular', REPORT_PATH, HOW_PATH, SELL_PATH, PERMISSIONS_PATH, INCIDENTS_PATH, ...INCIDENTS.map(incidentPath), '/privacy', ...extensions])];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
