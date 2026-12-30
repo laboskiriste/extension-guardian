@@ -914,6 +914,17 @@ export function renderReportPage(r) {
   </table></div>
   <p class="note">These are what an extension is able to do, not what it does. Most of them have an honest reason for the pair, and the same
   pair is what a buyer inherits in a sale.</p>
+</section>
+<section class="card">
+  <h2>What they can ask for later</h2>
+  <p class="text">Optional permissions aren't granted when you install, so they don't count above. An extension can ask for them
+  later with a prompt, and a new owner may well do so. Of the ${r.pairs.analyzed} manifests read on ${pairDate}, ${r.pairs.optional.declaring} declare some.
+  ${r.pairs.optional.askAllSites} can ask for access to every website, and ${r.pairs.optional.askAllSitesNotToday} of those don't have it today, so one prompt would take them to full access.
+  ${r.pairs.optional.notFullButRiskyLater} that aren't rated full access today can ask for cookies, webRequest or management.</p>
+  <ul class="bars">${r.pairs.optional.permissions.map((o) => `
+    <li><span><code>${escapeHtml(o.name)}</code></span><b>${o.count}</b>
+      <span class="bar"><i style="width:${pct(o.count, r.pairs.analyzed)}"></i></span></li>`).join('')}</ul>
+  <p class="note">Counts are the extensions that declare the permission as optional. It doesn't mean any of them were granted.</p>
 </section>` : '';
   return layout({
     title: `We checked the ${r.listed} most popular Chrome extensions · Extension Guardian`,

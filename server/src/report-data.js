@@ -51,7 +51,25 @@ export const REPORT = {
    { "uses": ["cookies", "history"], "count": 3 },
    { "uses": ["allSites", "debugger"], "count": 2 },
    { "uses": ["allSites", "clipboardRead"], "count": 2 }
-  ]
+  ],
+  "optional": {
+   "declaring": 48,
+   "askAllSites": 14,
+   "askAllSitesNotToday": 12,
+   "notFullButRiskyLater": 5,
+   "permissions": [
+    { "name": "downloads", "count": 8 },
+    { "name": "tabs", "count": 6 },
+    { "name": "bookmarks", "count": 5 },
+    { "name": "clipboardWrite", "count": 5 },
+    { "name": "webRequest", "count": 4 },
+    { "name": "history", "count": 2 },
+    { "name": "management", "count": 2 },
+    { "name": "clipboardRead", "count": 2 },
+    { "name": "cookies", "count": 1 },
+    { "name": "nativeMessaging", "count": 1 }
+   ]
+  }
  },
  "stale": [
   {
