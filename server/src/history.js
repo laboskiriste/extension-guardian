@@ -280,6 +280,30 @@ const HISTORY = {
       { label: 'RH-ISAC, December 2024', url: 'https://rhisac.org/threat-intelligence/cyberhaven-extension-compromise-part-of-broader-campaign-affecting-multiple-chrome-extensions/' },
     ],
   },
+  bahogceckgcanpcoabcdgmoidngedmfo: {
+    name: 'PDF Toolbox',
+    checked: '2026-12-31',
+    items: [
+      { when: 'May 2023', text: 'Security researcher Wladimir Palant reported that PDF Toolbox, then with more than 2 million users, contained obfuscated code that lets the serasearchtop[.]com website inject arbitrary JavaScript into every website the user visits. He reported that the code waited 24 hours after installation before contacting that server, and that he could not observe what it injected; he judged injecting ads the most likely use. He said he reported it to Google; nine days later it was still online and had gained users.' },
+      { when: 'June 2023', text: 'Avast said Palant\'s findings prompted its own investigation, which found 32 malicious extensions with 75 million combined installs in the Chrome Web Store. It listed PDF Toolbox\'s ID among its indicators of compromise, described the final payload as adware and a search result hijacker, and said that after its report all the malicious extensions were removed from the Chrome Web Store.' },
+    ],
+    sources: [
+      { label: 'Wladimir Palant, May 2023', url: 'https://palant.info/2023/05/16/malicious-code-in-pdf-toolbox-extension/' },
+      { label: 'Avast, June 2023', url: 'https://blog.avast.com/malicious-extensions-chrome-web-store' },
+    ],
+  },
+  lgjdgmdbfhobkdbcjnpnlmhnplnidkkp: {
+    name: 'Autoskip for Youtube',
+    checked: '2026-12-31',
+    items: [
+      { when: 'May 2023', text: 'Security researcher Wladimir Palant listed Autoskip for Youtube, with about 9 million weekly active users, as the most popular of 34 Chrome Web Store extensions he found with obfuscated code that downloads instructions from serasearchtop[.]com and is meant to inject arbitrary JavaScript into websites the user visits. He could not observe the injected code himself, and wrote that many reviews of these extensions appeared to be fake.' },
+      { when: 'June 2023', text: 'Avast confirmed the findings, listed Autoskip for Youtube\'s ID among its indicators of compromise, described the final payload as adware and a search result hijacker, and said that after its report all the malicious extensions were removed from the Chrome Web Store.' },
+    ],
+    sources: [
+      { label: 'Wladimir Palant, May 2023', url: 'https://palant.info/2023/05/31/more-malicious-extensions-in-chrome-web-store/' },
+      { label: 'Avast, June 2023', url: 'https://blog.avast.com/malicious-extensions-chrome-web-store' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
