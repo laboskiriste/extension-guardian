@@ -304,6 +304,30 @@ const HISTORY = {
       { label: 'Avast, June 2023', url: 'https://blog.avast.com/malicious-extensions-chrome-web-store' },
     ],
   },
+  eokjikchkppnkdipbiggnmlkahcdkikp: {
+    name: 'Color Picker, Eyedropper — Geco colorpick',
+    checked: '2027-01-02',
+    items: [
+      { when: 'July 2025', text: 'Koi Security reported that Geco colorpick, with more than 100,000 installs, a Google verified badge and featured placement, worked as a color picker but also tracked every website its users visited and could redirect the browser. According to the researchers, the code started out clean and the malicious code arrived later in updates that installed automatically.' },
+      { when: 'July 2025', text: 'Koi Security named it the first of 18 Chrome and Edge extensions in a campaign it called RedDirection, with more than 2.3 million users in all. The Register reported that Microsoft removed the Edge versions from its store and disabled them; at the time Google had not responded.' },
+    ],
+    sources: [
+      { label: 'The Register, July 2025', url: 'https://www.theregister.com/2025/07/08/browser_hijacking_campaign/' },
+      { label: 'Infosecurity Magazine, July 2025', url: 'https://www.infosecurity-magazine.com/news/18-malicious-chrome-edge-extensions/' },
+    ],
+  },
+  fngmhnnpilhplaeedifhccceomclgfbg: {
+    name: 'EditThisCookie',
+    checked: '2027-01-02',
+    items: [
+      { when: 'July 2024', text: 'The Chrome Web Store listed EditThisCookie, a cookie manager, with 2,000,000 users; its last update there, version 1.6.3, is dated July 24, 2024.' },
+      { when: 'January 2025', text: 'SecurityOnline reported that the original EditThisCookie had been removed from the Chrome Web Store because it relied on Manifest V2, and that a lookalike named "EditThisCookie®" took its place with code that stole users\' cookies and posted phishing content through their social media accounts. It said the lookalike had about 30,000 installs before Google removed it, and that the original can still be downloaded from GitHub.' },
+    ],
+    sources: [
+      { label: 'Chrome Web Store listing, archived July 2024', url: 'https://web.archive.org/web/20240726041715/https://chromewebstore.google.com/detail/editthiscookie/fngmhnnpilhplaeedifhccceomclgfbg' },
+      { label: 'SecurityOnline, January 2025', url: 'https://securityonline.info/beware-fake-editthiscookie-extension-steals-user-data/' },
+    ],
+  },
 };
 
 export const historyEntries = () => Object.entries(HISTORY).map(([id, h]) => ({ id, name: h.name }));
